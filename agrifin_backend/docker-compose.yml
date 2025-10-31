@@ -1,0 +1,36 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: agrifin_user
+      POSTGRES_PASSWORD: strongpassword
+      POSTGRES_DB: agrifin_db
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  adminer:
+    image: adminer:4
+    restart: always
+    ports:
+      - "8080:8080"
+
+  api:
+    build: .
+    restart: always
+    env_file:
+      - .env
+    depends_on:
+      - db
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/app
+    command: ["gunicorn", "-w", "4", "-b", "0.0.0.0:5000", "run:app"]
+
+volumes:
+  db-data:
